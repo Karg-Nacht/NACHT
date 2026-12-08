@@ -25,7 +25,7 @@ type resourceRule struct {
 }
 
 func (r resourceRule) update(s *resourceState, at time.Time, value *float64, now time.Time, duration, gap time.Duration) {
-	if value == nil || at.IsZero() || now.Sub(at) > gap {
+	if value == nil || at.IsZero() || now.Sub(at) > gap || at.Sub(now) > gap {
 		*s = resourceState{}
 		return
 	}

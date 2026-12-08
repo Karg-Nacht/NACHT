@@ -189,16 +189,21 @@ func (s Store) Save(ctx context.Context, r scan.Record) (scan.Record, error) {
 				return errors.Join(err, loadErr)
 			}
 		}
+		var evidenceErr error
 		if r.Extended != nil {
 			if err := writeEvidence(dir, r, data); err != nil {
-				unavailable := evidence.Empty(evidence.Transient)
-				r.Extended = &unavailable
+				evidenceErr = fmt.Errorf("scan record saved, could not save extended evidence: %w", err)
+				if errors.Is(err, evidence.Malformed) {
+					unavailable := evidence.Empty(evidence.Malformed)
+					r.Extended = &unavailable
+				}
 			}
 		}
 		limit := min(max(s.Limit, 1), 250)
 		bytes := int64(len(data))
 		kept := 1
 		var rotationErr error
+		rotated := false
 		for _, old := range files {
 			if old.Name() == r.ID+".json" {
 				continue
@@ -212,12 +217,16 @@ func (s Store) Save(ctx context.Context, r scan.Record) (scan.Record, error) {
 			if _, err := s.Load(id); err != nil {
 				continue
 			}
-			rotationErr = errors.Join(rotationErr, os.Remove(filepath.Join(dir, old.Name())))
+			if err := os.Remove(filepath.Join(dir, old.Name())); err != nil {
+				rotationErr = errors.Join(rotationErr, err)
+			} else {
+				rotated = true
+			}
 		}
-		if r.Extended != nil {
+		if rotated || r.Extended != nil {
 			pruneEvidence(dir, r.ID)
 		}
-		return rotationErr
+		return errors.Join(evidenceErr, rotationErr)
 	})
 	return r, err
 }

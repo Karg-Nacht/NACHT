@@ -35,6 +35,10 @@ func TestWave05HardwareDashboardSizesAndIdentity(t *testing.T) {
 	now := time.Now()
 	m := fixture()
 	m.tab = hardwareTab
+	m.snapshot.CPU.Physical, m.snapshot.CPU.Logical = 0, 12
+	if !strings.Contains(strings.Join(m.hardwareSections()[1].details, "\n"), "N/A / 12") {
+		t.Fatal("missing physical topology hid the available logical CPU count")
+	}
 	m.snapshot.GPUs = nil
 	m.hardware.fast = []evidence.DiagnosticDataset{
 		{Provider: "PV14", Observed: now, Rows: []evidence.DiagnosticRow{

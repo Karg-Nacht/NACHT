@@ -311,6 +311,10 @@ func (e *Engine) Run(ctx context.Context, req Request, progress func(Progress)) 
 		c := &record.Checks[i]
 		if c.Status == Pass || c.Status == Info || c.Status == Warning || len(c.Evidence) != 0 || c.Data != nil {
 			usable++
+		} else if c.Intelligence != nil && slices.ContainsFunc(c.Intelligence.Diagnostics, func(d evidence.DiagnosticDataset) bool {
+			return d.Complete || len(d.Rows) > 0
+		}) {
+			usable++
 		}
 		for _, f := range c.Findings {
 			c.FindingIDs = append(c.FindingIDs, f.ID)
@@ -329,7 +333,7 @@ func (e *Engine) Run(ctx context.Context, req Request, progress func(Progress)) 
 		record.Status = "FAILED"
 	default:
 		for _, c := range record.Checks {
-			if c.Status == Unavailable || c.Status == Skipped || c.Status == Error || c.Status == Timeout {
+			if c.Status == Unavailable || c.Status == Skipped || c.Status == Error || c.Status == Timeout || c.Missing.Valid() && c.Missing != evidence.NotApplicable {
 				record.Status = "PARTIAL"
 				break
 			}

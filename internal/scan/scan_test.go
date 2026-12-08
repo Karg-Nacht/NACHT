@@ -8,6 +8,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"nacht/internal/evidence"
 )
 
 func sampleCheck(id string, run func(context.Context, Input) Result) Check {
@@ -36,6 +38,24 @@ func TestRegistrationAndScope(t *testing.T) {
 	}
 	if _, err := e.Scope(Request{Profile: Custom, Scope: []string{"missing"}}); err == nil {
 		t.Fatal("unknown group accepted")
+	}
+}
+
+func TestPartialDiagnosticEvidenceSurvivesAggregation(t *testing.T) {
+	for _, status := range []Status{Unavailable, Warning} {
+		check := sampleCheck("hardware", func(context.Context, Input) Result {
+			return Result{Status: status, Missing: evidence.Partial, Intelligence: &evidence.WindowsIntelligence{
+				Diagnostics: []evidence.DiagnosticDataset{{Reason: evidence.Partial, Rows: []evidence.DiagnosticRow{{Entity: "fixture"}}}},
+			}}
+		})
+		engine, err := New("test", 1, []Check{check})
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, err := engine.Run(context.Background(), Request{Profile: Quick, Input: Input{Extended: true}}, nil)
+		if err != nil || r.Status != "PARTIAL" || r.Checks[0].Status != status || len(r.Extended.Windows.Diagnostics[0].Rows) != 1 {
+			t.Fatalf("status %s lost partial evidence: %+v, %v", status, r, err)
+		}
 	}
 }
 

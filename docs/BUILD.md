@@ -1,6 +1,6 @@
 # Build and package
 
-Use Go 1.24 or newer. The tagged Windows build uses pinned packages under vendor/. The toolchain must be installed locally. Binaries are built with CGO disabled.
+The Windows 0.4.0 release uses Go 1.26.12 and the packages pinned under `vendor/`. Install that toolchain before an offline build. With automatic toolchain selection, Go can download the version specified in `go.mod`. Binaries are built with CGO disabled.
 
 ## Portable builds
 

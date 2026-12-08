@@ -5,10 +5,12 @@ package report
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"nacht/internal/evidence"
 	"nacht/internal/scan"
@@ -69,11 +71,24 @@ func TestEvidenceStoreLegacyAndDigestMismatch(t *testing.T) {
 		fallback.Issue != evidence.Malformed || fallback.Record.Version != r.Version {
 		t.Fatalf("sidecar must match exact record bytes: %+v %v", fallback, err)
 	}
-	r.ID, r.Extended = strings.Repeat("a", 32), &s
+	r.ID = strings.Repeat("a", 32)
 	if _, err := store.Save(context.Background(), r); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(store.State, "scans", id+evidenceSuffix)); !os.IsNotExist(err) {
 		t.Fatalf("rotated record sidecar remains: %v", err)
+	}
+}
+
+func TestSaveReportsEvidenceFailureAndKeepsLegacyRecord(t *testing.T) {
+	store := Store{State: t.TempDir(), Limit: 5}
+	r := fixture(strings.Repeat("c", 32), time.Now())
+	r.Extended = &evidence.Snapshot{State: "complete"}
+	saved, err := store.Save(context.Background(), r)
+	if !errors.Is(err, evidence.Malformed) || saved.Extended.Issue != evidence.Malformed {
+		t.Fatalf("invalid evidence was not reported: %v, %v", saved.Extended, err)
+	}
+	if _, err := store.Load(r.ID); err != nil {
+		t.Fatal(err)
 	}
 }

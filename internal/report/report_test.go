@@ -25,7 +25,9 @@ func fixture(id string, at time.Time) scan.Record {
 }
 
 func TestReportRedactionAndEscaping(t *testing.T) {
-	r, err := Clean(fixture(strings.Repeat("a", 32), time.Now()), true)
+	record := fixture(strings.Repeat("a", 32), time.Now())
+	record.Checks[0].Summary = "Authorization: Bearer synthetic-header-value\nProxy-Authorization: Basic synthetic-basic-value"
+	r, err := Clean(record, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,7 +40,7 @@ func TestReportRedactionAndEscaping(t *testing.T) {
 		if !strings.Contains(out, "9007199254740997") {
 			t.Fatalf("%s lost exact counter", format)
 		}
-		for _, raw := range []string{"OtherUser", "Private", "something", "sensitive sentinel", "<script>"} {
+		for _, raw := range []string{"OtherUser", "Private", "something", "sensitive sentinel", "synthetic-header-value", "synthetic-basic-value", "<script>"} {
 			if strings.Contains(out, raw) && (raw != "<script>" || format != "txt") {
 				t.Fatalf("%s leaked %q", format, raw)
 			}

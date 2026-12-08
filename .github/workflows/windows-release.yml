@@ -1,0 +1,46 @@
+name: Qualify Windows release
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/windows-release.yml
+      - packaging/windows/**
+      - scripts/package-windows.ps1
+      - scripts/test-windows-installer.ps1
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build Windows x64 distribution
+        run: |
+          $url = 'https://api.nuget.org/v3-flatcontainer/wix/3.14.1/wix.3.14.1.nupkg'
+          $archive = Join-Path $env:RUNNER_TEMP 'wix.zip'
+          Invoke-WebRequest $url -OutFile $archive
+          if ((Get-FileHash $archive).Hash -ne '15D50463C73DCE31FBEA5440AC33AF47E92D54D4188166D207E9E39577B8FE0F') { throw 'WiX digest mismatch' }
+          $wix = Join-Path $env:RUNNER_TEMP 'wix'
+          Expand-Archive $archive $wix
+          ./scripts/build.ps1 -OutputDirectory dist/qualified
+          ./scripts/package-windows.ps1 -OutputDirectory dist/qualified -WixBin "$wix/tools"
+      - name: Exercise Windows Installer on the disposable runner
+        env:
+          NACHT_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: ./scripts/test-windows-installer.ps1 -Distribution dist/qualified
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qualified-windows-x64
+          if-no-files-found: error
+          path: |
+            dist/qualified/nacht-windows-amd64.exe
+            dist/qualified/nacht-0.4.0-windows-amd64.msi
+            dist/qualified/NACHT-LICENSES.txt
