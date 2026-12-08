@@ -31,9 +31,16 @@ function Assert-Installed([string] $version) {
     if (@(((Read-MachinePath) -split ';').TrimEnd('\') -eq $folder).Count -ne 1) { throw 'Expected one installation directory on machine PATH' }
 }
 function Assert-Removed {
-    if ((Test-Path $installed) -or (Test-Path (Join-Path $folder 'NACHT-LICENSES.txt')) -or
-        (Read-MachinePath) -cne $originalPath -or $machine.GetValueKind('Path') -ne $originalType) {
-        throw 'Uninstall left files or changed the machine PATH'
+    if (Test-Path $installed) { throw 'Uninstall left the installed executable' }
+    if (Test-Path (Join-Path $folder 'NACHT-LICENSES.txt')) { throw 'Uninstall left the installed notices' }
+    $restored = Read-MachinePath
+    $type = $machine.GetValueKind('Path')
+    if ($type -ne $originalType) { throw "Machine PATH type changed from $originalType to $type" }
+    if ($restored -cne $originalPath) {
+        $i = 0
+        while ($i -lt [Math]::Min($originalPath.Length,$restored.Length) -and $originalPath[$i] -ceq $restored[$i]) { $i++ }
+        $tailOnly = $restored.TrimEnd(';') -ceq $originalPath.TrimEnd(';')
+        throw "Machine PATH differs at offset $i. Length $($originalPath.Length) -> $($restored.Length). Only trailing delimiters changed: $tailOnly"
     }
 }
 
