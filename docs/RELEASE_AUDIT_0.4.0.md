@@ -82,3 +82,13 @@ control and is outside the Windows read-only guarantee.
 
 [License](../LICENSE) · [Third-party notices](../THIRD_PARTY_NOTICES.md) ·
 [Test matrix](TEST_MATRIX_0.4.0.md) · [MSI validation](MSI_VALIDATION_0.4.0.md)
+
+## Hosted verification
+
+GitHub Actions passed the suite, vet, build, and race detector on Windows and
+Ubuntu. The Windows runner uses its dedicated temporary directory for
+exact-path identity fixtures. This adjustment is limited to the workflow.
+Local Windows race remains toolchain-blocked. The public-tag checkout rebuilt
+the portable executable to the same SHA-256 as the release, with module
+network access disabled.
+[Hosted CI](https://github.com/Karg-Nacht/NACHT/actions/runs/48047731829)

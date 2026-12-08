@@ -19,3 +19,13 @@
 | Linux amd64 cross-build and cross-vet | PASSED | CGO-disabled from vendored dependencies. Six archived 0.1.1 release files retained their original hashes. |
 
 [Release audit](RELEASE_AUDIT_0.4.0.md) · [Hardware qualification](HARDWARE_QUALIFICATION_0.4.0.md) · [Performance](PERFORMANCE_0.4.0.md) · [MSI validation](MSI_VALIDATION_0.4.0.md) · [Manual desktop procedure](KNOWN_LIMITATIONS.md)
+
+## Hosted verification
+
+GitHub Actions passed the suite, vet, build, and race detector on Windows and
+Ubuntu. The Windows runner uses its dedicated temporary directory for
+exact-path identity fixtures. This adjustment is limited to the workflow.
+Local Windows race remains toolchain-blocked. The public-tag checkout rebuilt
+the portable executable to the same SHA-256 as the release, with module
+network access disabled.
+[Hosted CI](https://github.com/Karg-Nacht/NACHT/actions/runs/48047731829)
