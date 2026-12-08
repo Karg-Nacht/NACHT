@@ -1,0 +1,49 @@
+[
+  {
+    "id": "storage.volumes",
+    "name": "Mounted storage",
+    "description": "Volume capacity and low space warnings",
+    "category": "storage",
+    "profiles": [
+      "quick",
+      "full",
+      "performance"
+    ],
+    "capabilities": [
+      "storage.volumes"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "system.providers",
+    "name": "Provider health",
+    "description": "Discovery, availability, recent collection failures and fallbacks",
+    "category": "providers",
+    "profiles": [
+      "quick",
+      "full",
+      "performance"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "performance.observe",
+    "name": "Resource observation",
+    "description": "Sample CPU, memory, GPU, disk and process activity over time",
+    "category": "performance",
+    "profiles": [
+      "performance"
+    ],
+    "capabilities": [
+      "cpu.utilization",
+      "process.list"
+    ],
+    "platform": "windows",
+    "cost": "moderate",
+    "read_only": true
+  }
+]

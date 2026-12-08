@@ -1,0 +1,23 @@
+system.host	system	30s	[quick full]	Windows edition, architecture, build and uptime
+hardware.telemetry	hardware	30s	[quick full]	CPU, memory, GPUs and sensors reported by providers
+storage.volumes	storage	30s	[quick full performance]	Volume capacity and low space warnings
+system.providers	providers	30s	[quick full performance]	Discovery, availability, recent collection failures and fallbacks
+system.environment	system	30s	[full]	Windows directories, effective PATH and names of environment variables
+system.software	system	30s	[full]	Visible application registrations in Windows uninstall keys
+hardware.devices	hardware	30s	[full]	Plug and Play device identifiers, classes and status
+hardware.drivers	hardware	30s	[full security]	Plug and Play driver publisher, version and device associations
+system.events	system	30s	[full]	Recent application and system event errors with message text omitted
+processes.resources	processes	30s	[full]	Top CPU and RAM consumers
+performance.observe	performance	10m20s	[performance]	Sample CPU, memory, GPU, disk and process activity over time
+network.adapters	network	30s	[full network]	Passive inventory of addresses, DNS, gateway, routes and interface counters
+network.endpoints	network	30s	[full network security]	Local endpoints with owning process identifiers
+startup.registry	startup	1m30s	[full startup security]	Current user and machine startup folders, Run and RunOnce registrations
+startup.services	startup	1m30s	[full startup security]	Service and driver configuration, state and executable metadata
+startup.tasks	startup	1m30s	[full startup security]	Registered tasks, execution principal, trigger types and executable actions
+startup.wmi	startup	30s	[full startup security]	Permanent filter-to-consumer bindings when visible
+security.processes	security	1m30s	[security]	Running process metadata, local signature verification and relevant hashes
+security.policy	security	30s	[full security]	Relevant protection settings from the registry
+integrity.filesystem	integrity	30s	[full]	Read the dirty bit of local fixed volumes
+integrity.component	integrity-optional	3m0s	[]	Read DISM component store health flags
+integrity.deep	integrity-optional	3m0s	[]	Run DISM component store verification
+integrity.sfc	integrity-optional	3m0s	[]	Verify system files with SFC verify-only mode

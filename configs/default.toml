@@ -1,0 +1,52 @@
+schema_version = 1
+
+[general]
+theme = "nacht"
+refresh_interval = 1
+language = "en"
+use_unicode = true
+
+[monitoring]
+cpu = true
+memory = true
+storage = true
+temperatures = true
+fans = true
+windows_sensor_file = ""
+storage_interval_seconds = 10
+process_interval_seconds = 3
+provider_health_interval_seconds = 45
+
+[monitoring.gpu]
+enabled = true
+nvidia_smi = true
+interval_seconds = 3
+
+[interface]
+layout = "auto"
+density = "comfortable"
+show_graphs = true
+history_window_seconds = 60
+compact_mode = false
+show_secondary_metrics = true
+
+[interface.graphs]
+glyph_mode = "unicode"
+
+[diagnostics]
+low_disk_warning_percent = 15
+high_cpu_percent = 90
+high_memory_percent = 90
+low_available_memory_mib = 512
+sustained_seconds = 15
+
+[discovery]
+mode = "auto"
+rescan_interval = "15m"
+
+[providers]
+fallback_enabled = true
+
+[providers.preferred]
+# "gpu.temperature" = "nvidia-smi"
+

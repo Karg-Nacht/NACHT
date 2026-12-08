@@ -1,0 +1,50 @@
+# 03 · Наблюдения, идентичность и покрытие
+
+## Контракт v1
+
+Типы ниже описывают один снимок. В Go records хранятся как значения, immutable после передачи. Классификацию определяет field registry. Одинаковый тип используется из результата check до отчёта. `Evidence` в v0 содержит отображение в строку, `Finding` остаётся доступен legacy вызывающим кодам. [Результаты scan](../../../internal/scan/scan.go) · [Wire format](10_DATA_AND_COMPATIBILITY.md)
+
+| Запись | Обязательные поля и смысл |
+|---|---|
+| Entity | `id` локальный для scan, `kind`, `resolution`: `exact`, `candidate` или `unknown`. Для сравнимых exact сущностей optional локальная псевдонимная continuity identity. Label декоративен. |
+| Field | `id`, `semantic_version`, `kind`, `unit`, `scope_kind`, `window_kind`, допустимые преобразования, tolerance, freshness policy, privacy class, supported contexts. |
+| Observation | `id, check_id, field_id, entity_id, scope, attempt_id, observed_at, window, state, value`. `state`: `observed`, `partial`, `missing`, `stale`. Причина обязательна для трёх последних. Данные sent-by-controller не подменяют фактический timestamp провайдера. |
+| Attempt | `id, provider_id, provider_version, source_family, started_at, completed_at, execution, discovery, access`. `native_error` optional пара `{domain,code}`. Домен различает Win32, HRESULT, NTSTATUS и process exit. Нативный текст обрезается и очищается по [10](10_DATA_AND_COMPATIBILITY.md). |
+| Expectation | `slot_id, check_id, field_id, scope, occurrence, applicability`. Признаки discovered/present/access/window_complete вытекают из попыток или являются `unknown`. `occurrence` задан каталогом: фиксированная область, объект по inventory snapshot или open enumeration. |
+| Explanation | `id, rule_id, rule_version, disposition, severity, confidence, claim, entity_refs, scope, supporting, contradicting, missing_slots, next_step`. `disposition`: `finding`, `observation`, `abstain`. Ссылки указывают на observations и expectations того же снимка. |
+
+`value` — tagged union со строго одним допустимым payload (bool, finite float, signed/unsigned integer, decimal string для u128, enum, bounded text или утверждённая структура поля). Кодировка времени UTC RFC3339Nano. UTC сравнивается с uncertainty. Monotonic timer живёт только внутри процесса. Нулевое валидное значение сохраняется. `missing` имеет `null`, `partial` может иметь наблюдаемое значение плюс причину, `stale` может показывать last known point с настоящей датой. Неполное перечисление хранит валидные строки отдельно от incompleteness контейнера. Единицы не угадываются из payload.
+
+`window` содержит `start_at`, `end_at` и необязательный `uncertainty_ms`. Snapshot имеет одинаковые границы, interval имеет `start_at≤end_at`. Из будущего времени, отсутствующей границы и разрыва epoch нельзя получить точное отношение порядка. `scope` включает вид области (host, process, device, channel, folder, token-context), identity области и key запрошенного фильтра. У `Attempt.discovery` значения `present, absent, disabled, unsupported, unknown`. У `access` значения `granted, denied, not_attempted, unknown`. У `execution` значения `completed, partial, failed, timeout, canceled, not_started`. Это независимые оси. Например, `present/denied/failed` сохраняет факт обнаружения источника. Значения low-level platform status преобразуются в эти оси на границе адаптера, а outcome `unknown` остаётся доступен, если первичный код неоднозначен.
+
+Идентификаторы `obs-<n>`, `ent-<n>` и `try-<n>` назначаются после сортировки внутри scan envelope. Ключ slot стабилен между выпусками manifest при неизменной спецификации. Attempt ID относится к одному реальному вызову, даже если его результат использован несколькими checks. Для ошибки в discovery без запуска collection всё равно есть attempt outcome, а value остаётся `null`. При усечении snapshot сохраняются обязательные expected slots и их причины. Из ссылочных списков удаляются только ссылки на невыданные optional records с явным флагом partial.
+
+## Исход попытки
+
+| Причина | Условие |
+|---|---|
+| `permission_restricted` | Текущий токен получил подтверждённый отказ на scope/поле. |
+| `source_absent` / `object_absent` | Подтверждена невидимость требуемого источника в полном discovery scope / отсутствие объекта в полном applicable enumeration. |
+| `not_applicable` / `unsupported` | Известная предпосылка исключает область / поле применимо, но API, драйвер, транспорт или ОС его доказуемо не обслуживает. |
+| `disabled` | Конфигурация, policy или источник явно выключены. Ожидание applicable сохраняется. |
+| `stale` / `window_insufficient` | Временной допуск истёк или источники не покрыли запрошенный интервал. |
+| `partial` / `budget_exhausted` | Неполное чтение с валидной частью / достигнут лимит объектов, времени очереди без старта или байтов. |
+| `timeout` / `canceled` | Выполнение достигло deadline / прервано вызывающим. Код ошибки и cutoff остаются на attempt. |
+| `transient_failure` / `malformed_response` | Повторяемый только по policy сбой / нарушен формат или размер native payload. |
+| `unknown` | Недостаточно доказательств, чтобы выбрать конкретную причину. |
+
+Если есть подходяющее полноценное наблюдение, оно удовлетворяет слот, остальному остаются попытки. Если его нет, использовать первый eligible candidate по порядку из [02](02_AUTONOMOUS_CORE_INTEGRATION.md), сохраняя причины остальных. Unknown applicability, пустой, но завершённый интервал, и подтверждённый отрицательный факт имеют три разные записи. `Status` и `MissingReason` ортогональны legacy severity. Текущее `UNAVAILABLE` не раскрывает причины, и v0 record сам по себе не получает достоверной реконструкции.
+
+## Идентичность
+
+- **Процесс.** `(boot_epoch, pid, creation_filetime)` с capture window. Считать creation FILETIME через `GetProcessTimes` на том же handle с `PROCESS_QUERY_LIMITED_INFORMATION`. Допустим точный join с endpoint только когда два согласованных process наблюдения окружают чтение семейства и совпадают по tuple, либо handle с подтверждённым временем жизни покрывает весь интервал. PID 0/special, protected, exit между чтениями или clock discontinuity дают unbound. Snapshot-scoped epoch fallback запрещает join между scan runs. Name, SID/session, image path и metadata являются контекстом. UDP сообщает локальную привязку. [GetProcessTimes](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes) · [TCP table](https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getextendedtcptable)
+- **Файл.** Удерживать handle, читать нормализованный final path, FILE_ID_INFO VolumeSerialNumber + FileId, size/change/last-write перед и после. У файла и повторно открытого пути должны совпасть identity и доступные версии метаданных. Учитывать жёсткие ссылки по ID, различать volume scope и смену носителя. Path-only, отказ в ID, смена атрибутов, reparse в разрешаемом пути, UNC и device namespace остаются явным ограничением. Обязателен безопасный no-follow компонентный путь либо доказанный эквивалент на стенде. Проверка ACL и final path привязана к handle. При race отбросить hash/trust как атрибуцию к path. Дедуп cache на scan по `(volume,id,size,change,last-write,trust_policy)`, при reopen/metadata mismatch invalidation. SHA-256 — идентичность байтов, каталоговый digest — отдельная семантика. [Authenticode](../../../research/software/AUTHENTICODE_PE.md)
+- **Оборудование.** PnP instance/container ID со scope enumerator. PCI location + vendor/device/subsystem только при достаточной уникальности. DXGI `AdapterLuid` и node в boot epoch. Связь с vendor identity по документированному bus mapping или проверенному идентификатору, ambiguous остаётся отдельной сущностью. Storage device interface → device number в актуальном snapshot → extents → volume GUID. Несколько extents дают несколько рёбер. Virtual/Spaces/RAID показываются отдельными слоями. Hotplug, rescan, driver/boot reset и новая topology generation требуют повторной привязки. Display name не является join key. [Hardware](../../../research/hardware/HARDWARE_RESEARCH.md) · [Storage](../../../research/hardware/STORAGE_NVME.md)
+- **События и объекты конфигурации.** Event key `(channel, source instance, log generation, record ID)` с verified time/identity. Если generation неизвестна, dedup только внутри текущего bounded snapshot с хэшем allowlisted stable metadata. SCM internal service name с machine scope, task path с scheduler scope. Команда и отображаемое имя — атрибуты.
+
+## Покрытие
+
+1. Freeze manifest `(version, profile, check IDs, fields, selectors, nominal window, minimum freshness, token class)` до внешних вызовов. Обязательное поле для семьи TCPv6 существует, даже если API вернул ошибку. Для динамических сущностей сначала freeze enumeration selector, затем freeze видимые members одного inventory snapshot. При неполном перечислении сохранять контрольный enumeration slot и open scope marker. Изменение manifest требует версии.
+2. Для замкнутой области считать `E=A+U+N`, где A — доказанно применимые, U — неизвестная применимость, N — доказанно неприменимые. `O≤A` — только свежие валидные наблюдения требуемой полноты. Partial fields считаются по готовым slot IDs, `partial` slot баллы не добавляет. Reporting counts показывают O, A, U, N, неуспешные причины и attempts.
+3. При закрытом scope выводить interval `[O/(A+U), O/A]`, undefined знаменатель даёт `null` с причиной (при A=0,U>0 верхняя граница неизвестна, нижняя 0). Для open enumeration показывать `visible O/A` с неизвестным общим покрытием и enumeration slot. Dropping rows после ошибки уменьшает проверенное покрытие или расширяет неизвестность. Coverage % — характеристика наблюдаемости, не состояние системы.
+4. 0.2.0 сравнивать через отдельный versioned baseline mapper и общий frozen intersection manifest. Unknown остаётся unknown без native evidence. Same host/build/token/profile/window/options, paired samples, R006. Новые поля 0.3.0 показывать дополнительной строкой охвата. [Coverage research](../../../research/algorithms/COVERAGE_INTELLIGENCE.md)

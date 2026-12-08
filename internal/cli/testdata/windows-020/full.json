@@ -1,0 +1,254 @@
+[
+  {
+    "id": "system.host",
+    "name": "Windows and host",
+    "description": "Windows edition, architecture, build and uptime",
+    "category": "system",
+    "profiles": [
+      "quick",
+      "full"
+    ],
+    "capabilities": [
+      "system.identity"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "hardware.telemetry",
+    "name": "Hardware and telemetry",
+    "description": "CPU, memory, GPUs and sensors reported by providers",
+    "category": "hardware",
+    "profiles": [
+      "quick",
+      "full"
+    ],
+    "capabilities": [
+      "cpu.utilization",
+      "memory.total",
+      "gpu.identification"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "storage.volumes",
+    "name": "Mounted storage",
+    "description": "Volume capacity and low space warnings",
+    "category": "storage",
+    "profiles": [
+      "quick",
+      "full",
+      "performance"
+    ],
+    "capabilities": [
+      "storage.volumes"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "system.providers",
+    "name": "Provider health",
+    "description": "Discovery, availability, recent collection failures and fallbacks",
+    "category": "providers",
+    "profiles": [
+      "quick",
+      "full",
+      "performance"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "system.environment",
+    "name": "Environment and PATH",
+    "description": "Windows directories, effective PATH and names of environment variables",
+    "category": "system",
+    "profiles": [
+      "full"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "system.software",
+    "name": "Installed applications",
+    "description": "Visible application registrations in Windows uninstall keys",
+    "category": "system",
+    "profiles": [
+      "full"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "hardware.devices",
+    "name": "Device inventory",
+    "description": "Plug and Play device identifiers, classes and status",
+    "category": "hardware",
+    "profiles": [
+      "full"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "hardware.drivers",
+    "name": "Device driver inventory",
+    "description": "Plug and Play driver publisher, version and device associations",
+    "category": "hardware",
+    "profiles": [
+      "full",
+      "security"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "system.events",
+    "name": "Windows event errors",
+    "description": "Recent application and system event errors with message text omitted",
+    "category": "system",
+    "profiles": [
+      "full"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "processes.resources",
+    "name": "Process resources",
+    "description": "Top CPU and RAM consumers",
+    "category": "processes",
+    "profiles": [
+      "full"
+    ],
+    "capabilities": [
+      "process.list"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "network.adapters",
+    "name": "Network adapters",
+    "description": "Passive inventory of addresses, DNS, gateway, routes and interface counters",
+    "category": "network",
+    "profiles": [
+      "full",
+      "network"
+    ],
+    "capabilities": [
+      "network.interfaces"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "network.endpoints",
+    "name": "TCP and UDP endpoints",
+    "description": "Local endpoints with owning process identifiers",
+    "category": "network",
+    "profiles": [
+      "full",
+      "network",
+      "security"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "startup.registry",
+    "name": "Startup folders and Run keys",
+    "description": "Current user and machine startup folders, Run and RunOnce registrations",
+    "category": "startup",
+    "profiles": [
+      "full",
+      "startup",
+      "security"
+    ],
+    "platform": "windows",
+    "cost": "moderate",
+    "read_only": true
+  },
+  {
+    "id": "startup.services",
+    "name": "Services and drivers",
+    "description": "Service and driver configuration, state and executable metadata",
+    "category": "startup",
+    "profiles": [
+      "full",
+      "startup",
+      "security"
+    ],
+    "platform": "windows",
+    "cost": "moderate",
+    "read_only": true
+  },
+  {
+    "id": "startup.tasks",
+    "name": "Scheduled tasks",
+    "description": "Registered tasks, execution principal, trigger types and executable actions",
+    "category": "startup",
+    "profiles": [
+      "full",
+      "startup",
+      "security"
+    ],
+    "platform": "windows",
+    "cost": "moderate",
+    "read_only": true
+  },
+  {
+    "id": "startup.wmi",
+    "name": "WMI event subscriptions",
+    "description": "Permanent filter-to-consumer bindings when visible",
+    "category": "startup",
+    "profiles": [
+      "full",
+      "startup",
+      "security"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "security.policy",
+    "name": "Local security policy",
+    "description": "Relevant protection settings from the registry",
+    "category": "security",
+    "profiles": [
+      "full",
+      "security"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "integrity.filesystem",
+    "name": "Filesystem status",
+    "description": "Read the dirty bit of local fixed volumes",
+    "category": "integrity",
+    "profiles": [
+      "full"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  }
+]

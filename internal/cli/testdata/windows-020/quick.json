@@ -1,0 +1,67 @@
+[
+  {
+    "id": "system.host",
+    "name": "Windows and host",
+    "description": "Windows edition, architecture, build and uptime",
+    "category": "system",
+    "profiles": [
+      "quick",
+      "full"
+    ],
+    "capabilities": [
+      "system.identity"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "hardware.telemetry",
+    "name": "Hardware and telemetry",
+    "description": "CPU, memory, GPUs and sensors reported by providers",
+    "category": "hardware",
+    "profiles": [
+      "quick",
+      "full"
+    ],
+    "capabilities": [
+      "cpu.utilization",
+      "memory.total",
+      "gpu.identification"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "storage.volumes",
+    "name": "Mounted storage",
+    "description": "Volume capacity and low space warnings",
+    "category": "storage",
+    "profiles": [
+      "quick",
+      "full",
+      "performance"
+    ],
+    "capabilities": [
+      "storage.volumes"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "system.providers",
+    "name": "Provider health",
+    "description": "Discovery, availability, recent collection failures and fallbacks",
+    "category": "providers",
+    "profiles": [
+      "quick",
+      "full",
+      "performance"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  }
+]

@@ -1,0 +1,85 @@
+[
+  {
+    "id": "storage.volumes",
+    "name": "Mounted storage",
+    "description": "Volume capacity and low space warnings",
+    "category": "storage",
+    "profiles": [
+      "quick",
+      "full",
+      "performance"
+    ],
+    "capabilities": [
+      "storage.volumes"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "startup.registry",
+    "name": "Startup folders and Run keys",
+    "description": "Current user and machine startup folders, Run and RunOnce registrations",
+    "category": "startup",
+    "profiles": [
+      "full",
+      "startup",
+      "security"
+    ],
+    "platform": "windows",
+    "cost": "moderate",
+    "read_only": true
+  },
+  {
+    "id": "startup.services",
+    "name": "Services and drivers",
+    "description": "Service and driver configuration, state and executable metadata",
+    "category": "startup",
+    "profiles": [
+      "full",
+      "startup",
+      "security"
+    ],
+    "platform": "windows",
+    "cost": "moderate",
+    "read_only": true
+  },
+  {
+    "id": "startup.tasks",
+    "name": "Scheduled tasks",
+    "description": "Registered tasks, execution principal, trigger types and executable actions",
+    "category": "startup",
+    "profiles": [
+      "full",
+      "startup",
+      "security"
+    ],
+    "platform": "windows",
+    "cost": "moderate",
+    "read_only": true
+  },
+  {
+    "id": "startup.wmi",
+    "name": "WMI event subscriptions",
+    "description": "Permanent filter-to-consumer bindings when visible",
+    "category": "startup",
+    "profiles": [
+      "full",
+      "startup",
+      "security"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "integrity.component",
+    "name": "Component store CheckHealth",
+    "description": "Read DISM component store health flags",
+    "category": "integrity-optional",
+    "profiles": null,
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  }
+]

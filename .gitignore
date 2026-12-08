@@ -1,0 +1,9 @@
+/dist/
+/.tools/
+/*.exe
+/*.test
+/NACHT_RESEARCH_DATABASE.zip
+/.env
+/.env.*
+/*.msi
+/*.log

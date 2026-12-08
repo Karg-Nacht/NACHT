@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="NACHT" Language="1033" Version="$(var.ProductVersion)"
+           Manufacturer="NACHT" UpgradeCode="70E0EDCB-BF6D-4724-B13B-D64071579F69">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of NACHT is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="NACHT">
+          <Component Id="NachtExecutable" Guid="75EFF131-3C25-4719-8E0C-36FDA40C944C" Win64="yes">
+            <File Id="NachtExe" Name="nacht.exe" Source="$(var.BinaryPath)" KeyPath="yes" />
+            <Environment Id="NachtPath" Name="PATH" Value="[INSTALLFOLDER]"
+                         Action="set" Part="last" Permanent="no" System="yes" />
+          </Component>
+          <Component Id="NachtNotices" Guid="13A47620-D33B-4A98-8AC2-E2BD31341DBD" Win64="yes">
+            <File Id="NachtLicenses" Name="NACHT-LICENSES.txt" Source="$(var.NoticesPath)" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Nacht" Title="NACHT" Level="1">
+      <ComponentRef Id="NachtExecutable" />
+      <ComponentRef Id="NachtNotices" />
+    </Feature>
+  </Product>
+</Wix>

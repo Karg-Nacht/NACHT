@@ -1,0 +1,38 @@
+version: 2
+project_name: nacht
+
+builds:
+  - id: nacht
+    main: ./cmd/nacht
+    binary: nacht
+    env: [CGO_ENABLED=0]
+    goos: [windows, linux]
+    goarch: [amd64]
+    flags: [-trimpath, -buildvcs=false, -mod=readonly]
+    ldflags: ['-X main.version={{ .Version }}']
+
+archives:
+  - id: portable
+    ids: [nacht]
+    formats: [binary]
+    name_template: 'nacht-{{ .Os }}-{{ .Arch }}'
+
+nfpms:
+  - id: linux
+    ids: [nacht]
+    package_name: nacht
+    vendor: NACHT
+    maintainer: NACHT
+    description: Local terminal-based system monitoring and control.
+    license: Unspecified
+    formats: [rpm, deb]
+    bindir: /usr/bin
+    contents:
+      - src: configs/default.toml
+        dst: /usr/share/nacht/default.toml
+
+checksum:
+  name_template: 'nacht-{{ .Version }}-checksums.txt'
+
+snapshot:
+  version_template: '{{ .Version }}-snapshot'

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "startup.registry",
+    "name": "Startup folders and Run keys",
+    "description": "Current user and machine startup folders, Run and RunOnce registrations",
+    "category": "startup",
+    "profiles": [
+      "full",
+      "startup",
+      "security"
+    ],
+    "platform": "windows",
+    "cost": "moderate",
+    "read_only": true
+  },
+  {
+    "id": "startup.services",
+    "name": "Services and drivers",
+    "description": "Service and driver configuration, state and executable metadata",
+    "category": "startup",
+    "profiles": [
+      "full",
+      "startup",
+      "security"
+    ],
+    "platform": "windows",
+    "cost": "moderate",
+    "read_only": true
+  },
+  {
+    "id": "startup.tasks",
+    "name": "Scheduled tasks",
+    "description": "Registered tasks, execution principal, trigger types and executable actions",
+    "category": "startup",
+    "profiles": [
+      "full",
+      "startup",
+      "security"
+    ],
+    "platform": "windows",
+    "cost": "moderate",
+    "read_only": true
+  },
+  {
+    "id": "startup.wmi",
+    "name": "WMI event subscriptions",
+    "description": "Permanent filter-to-consumer bindings when visible",
+    "category": "startup",
+    "profiles": [
+      "full",
+      "startup",
+      "security"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  }
+]

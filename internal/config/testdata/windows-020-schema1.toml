@@ -1,0 +1,14 @@
+# Synthetic configuration for the Windows 0.1.1 to 0.2.0 migration.
+schema_version = 1
+
+[interface]
+compact_mode = true
+
+[interface.graphs]
+glyph_mode = 'ascii'
+
+[providers.preferred]
+'gpu.temperature' = 'nvidia-smi'
+
+[future_extension]
+a = 4

@@ -1,0 +1,9 @@
+{
+  "capability_id": "fixture",
+  "value": null,
+  "unit": "",
+  "timestamp": "2000-01-01T00:00:00Z",
+  "provider_id": "fixture",
+  "status": "permission_restricted",
+  "reason": "synthetic access restriction"
+}

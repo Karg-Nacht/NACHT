@@ -1,0 +1,26 @@
+# R003 process identity and endpoint validation
+
+## Identity and capture
+
+The required key is the Windows boot GUID, PID and exact creation FILETIME. NACHT publishes a deterministic ID derived from that tuple. `NtQuerySystemInformation` class 90 supplies the leading `BootIdentifier` from `SystemBootEnvironmentInformation` on the tested host. This information class and its layout are not a public compatibility promise. Unknown layout, missing data or a zero GUID disable stable identity for the attempt. The collector does not synthesize a replacement GUID. [Microsoft system information API caveat](https://learn.microsoft.com/en-us/windows/win32/api/winternl/nf-winternl-ntquerysysteminformation)
+
+Toolhelp contributes candidate PIDs for at most 1,024 process instances. `OpenProcess` requests `PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE`. The process creation time and zero-timeout liveness test use the same handle. An exit or denied handle leaves a typed missing row. A detected wall-clock change over 50 ms invalidates timing-dependent verification in that capture. The process snapshot carries observation times and source. Names, path, parent, account and command line do not enter the identity key. In the legacy executable inventory, the image path and parent PID are read from the same verified handle as creation time. The parent is recorded as numeric context with no verified parent relationship. [Process access rights](https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights) · [Process times](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes) · [Process basic information](https://learn.microsoft.com/en-us/windows/win32/api/winternl/nf-winternl-ntqueryinformationprocess)
+
+## Endpoint attribution
+
+`GetExtendedTcpTable` and `GetExtendedUdpTable` read owner-module tables for TCP/UDP IPv4/IPv6. NACHT uses the owner PID and native bind FILETIME and discards opaque module fields. An endpoint links only when the process identity is live on both sides of that family's table capture and the bind timestamp falls within that process lifetime. This also rejects an older row still present after its PID is reused. A missing bind timestamp, PID-only fallback, access denial, loss of a process or conflicting identities leaves an unresolved or ambiguous row. TCP state and the IPv6 scope remain part of the existing endpoint projection. UDP reports its local bind. Rows carry the capture interval and the index into that scan's original endpoint list. Comparing repeated tuples across time requires comparing their observation windows. [Microsoft TCP tables](https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getextendedtcptable) · [Microsoft UDP tables](https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getextendedudptable) · [TCP bind timestamp](https://learn.microsoft.com/en-us/windows/win32/api/tcpmib/ns-tcpmib-mib_tcp6row_owner_module) · [UDP bind timestamp](https://learn.microsoft.com/en-us/windows/win32/api/udpmib/ns-udpmib-mib_udp6row_owner_module)
+
+The v1 sidecar omits executable paths and endpoint addresses. The legacy projection still holds its local diagnostic address data. Endpoint ownership means the process that issued the native context bind. It does not show which process subsequently used a duplicated socket. The receipt of four family tables is separate from the ability to verify owners.
+
+## Event/process relationships
+
+Only a recognized, local-origin Security 4688 event can produce a process-creation relationship. Its schema-derived subject PID must match a verified live process observed at or after the event. The event must fall from zero to one second after the process creation time. Supporting observations and the time difference are written with moderate confidence. Conflicting eligible instances leave candidate IDs and an ambiguous status. No match or unavailable data leaves a typed unresolved relationship. The relationship identifies compatible creation evidence, without asserting causality or a historical lifetime for an exited process.
+
+## Verification
+
+- **VERIFIED** on Windows 11 x64 build 26200, standard token. Stable identity and executable metadata on the current process. The test process's TCP/UDP loopback bind over IPv4 and IPv6 joined to the same process identity in all four families.
+- **TESTED** deterministic reuse across and within boots, stale owner rows, exit between observations, denied and missing identities, missing bind timestamps, an observation outside its capture interval, short native table buffers, known and conflicting event candidates, and legacy history round-trip.
+- **UNVERIFIED** elevated and alternate-build access, a naturally reused live PID during a scan, historical clock jumps, and genuine 4688 process links with the default token. Windows may omit owner metadata or restrict protected processes in normal operation.
+
+
+The final Custom CLI scan observed 151 verified process instances, 74 restricted process rows and one non-applicable PID. It recorded 255 verified endpoint owners and 114 unresolved rows. Ten stress repetitions covered 80 natural child exits and ten UDP endpoint closures. PID reuse itself remains simulated.

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "network.adapters",
+    "name": "Network adapters",
+    "description": "Passive inventory of addresses, DNS, gateway, routes and interface counters",
+    "category": "network",
+    "profiles": [
+      "full",
+      "network"
+    ],
+    "capabilities": [
+      "network.interfaces"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  },
+  {
+    "id": "network.endpoints",
+    "name": "TCP and UDP endpoints",
+    "description": "Local endpoints with owning process identifiers",
+    "category": "network",
+    "profiles": [
+      "full",
+      "network",
+      "security"
+    ],
+    "platform": "windows",
+    "cost": "low",
+    "read_only": true
+  }
+]
