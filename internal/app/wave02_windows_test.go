@@ -165,17 +165,33 @@ func TestWave02NativeEventPartialAndHandles(t *testing.T) {
 	for i := 0; i < 32; i++ {
 		collect()
 	}
-	runtime.GC()
-	initial := count()
-	threads, _ := runtime.ThreadCreateProfile(nil)
+	// A Go thread can appear in ThreadCreateProfile before its Windows
+	// handles have been opened. Sample both counters while no provider runs.
+	snapshot := func() (uint32, int) {
+		runtime.GC()
+		handles := count()
+		threads, _ := runtime.ThreadCreateProfile(nil)
+		quietSince := time.Now()
+		for deadline := quietSince.Add(time.Second); time.Now().Before(deadline); {
+			time.Sleep(10 * time.Millisecond)
+			nextHandles := count()
+			nextThreads, _ := runtime.ThreadCreateProfile(nil)
+			if nextHandles != handles || nextThreads != threads {
+				handles, threads, quietSince = nextHandles, nextThreads, time.Now()
+			} else if time.Since(quietSince) >= 100*time.Millisecond {
+				return handles, threads
+			}
+		}
+		t.Fatal("process handle and thread counters did not settle while idle")
+		return 0, 0
+	}
+	initial, threads := snapshot()
 	stableEpochs := 0
 	for epoch := 0; epoch < 12 && stableEpochs < 3; epoch++ {
 		for i := 0; i < 32; i++ {
 			collect()
 		}
-		runtime.GC()
-		after := count()
-		currentThreads, _ := runtime.ThreadCreateProfile(nil)
+		after, currentThreads := snapshot()
 		t.Logf("native query stress epoch %d: handles %d -> %d, runtime threads %d -> %d",
 			epoch+1, initial, after, threads, currentThreads)
 		if currentThreads != threads {
