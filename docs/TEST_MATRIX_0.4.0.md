@@ -1,31 +1,19 @@
 # NACHT 0.4.0 test matrix
 
-| Verification | Status | Result |
-| --- | --- | --- |
-| Windows `go test ./... -count=1` | PASSED | Go 1.26.6 with vendored dependencies. Fixtures exercised Autonomous Core discovery and fallback, cancellation, partial results, Event Log ownership, process identity, network attribution, security rules, baselines, software reputation and root-cause analysis. |
-| Windows `go vet ./...` | PASSED | Completed with the same Go toolchain. |
-| Windows `go test -race ./...` | BLOCKED | Local CGO build could not find `gcc`. GitHub Actions has a Windows race job. See the run for its result. |
-| Windows amd64 build and CLI version | PASSED | CGO-disabled build launched as `NACHT 0.4.0-rc.1`. |
-| Packaged ConPTY and layout fixtures | PASSED | Launch, navigation, scan, cancellation, resize and clean exit. Hardware and Intelligence exercised 80×24, 100×30, 120×40, 160×50 and 200×60. Layout fixtures covered missing fields, multiple cards and long device names. |
-| Windows Terminal desktop | UNVERIFIED | No installed Windows Terminal was detected in the test session. Read the manual procedure for normal, maximized and full-screen desktop checks. |
-| Seven profiles and both JSON contracts | PASSED | All 14 candidate invocations produced usable results. Exit 6 returned structured partial evidence where expected. Evidence-v1 replay retained identity, state and observations. |
-| History, exports and configuration | PASSED | First-run configuration, schema 1→2 migration and backup, saved report reopen, eight scan/Intelligence exports, local learning and baseline reset. |
-| Hardware | PASSED | One RTX 5050, Windows CPU topology, one NVMe drive, and two SATA driver flags were verified in the Windows 11 hardware qualification. Unavailable sensor and adapter cases also have fixtures. |
-| AMD, Intel, physical multi-GPU and hotplug | UNVERIFIED | Windows fallback and mixed-vendor fixture coverage passed. Physical systems were unavailable. |
-| Hardware soak | PASSED | Ten minutes on the instrumented RC baseline in ConPTY, with bounded observed working set and clean exit. The handle trend and observation limits are in the performance report. |
-| Windows read-only and privacy | PASSED | Candidate mutation guard returned exit 5. Windows command and native paths were reviewed. Sanitization and HTML escaping fixtures passed. |
-| MSI metadata and extracted payload | PASSED | x64, per-machine installation, embedded cabinet, upgrade and PATH metadata, no custom actions. Extracted executable and notices matched the portable release files. |
-| Live MSI lifecycle | UNVERIFIED | No eligible disposable Windows environment on the test host. The installer was never launched for a machine installation against this host. |
-| Linux amd64 cross-build and cross-vet | PASSED | CGO-disabled from vendored dependencies. Six archived 0.1.1 release files retained their original hashes. |
+Qualification on 9 December 2026 used the Go 1.26.12 toolchain, vendored sources, a standard-user Windows 11 Pro x64 desktop and disposable Windows CI workers.
 
-[Release audit](RELEASE_AUDIT_0.4.0.md) · [Hardware qualification](HARDWARE_QUALIFICATION_0.4.0.md) · [Performance](PERFORMANCE_0.4.0.md) · [MSI validation](MSI_VALIDATION_0.4.0.md) · [Manual desktop procedure](KNOWN_LIMITATIONS.md)
+| Area | Result and coverage |
+| --- | --- |
+| Build, analysis and unit tests | Formatting, `go vet ./...`, `go test -count=1 ./...`, and the Windows x64 release build passed. The CGO-disabled executable reports `NACHT 0.4.0`. Windows race tests passed locally with CGO and LLVM-MinGW. The hosted CI also exercises Ubuntu compatibility. |
+| Windows providers | Native Event Log collection, cancellation, timeout, absent and disabled channels, capped partial rows and query-handle ownership passed. Boot-bound process identity, PID reuse and network attribution have regression fixtures. Restricted or missing observations retain a reason. |
+| Diagnostic contracts | All seven profiles ran against the legacy JSON and evidence-v1 contracts on Windows. Replay preserved report IDs. Incomplete sources returned partial evidence and the documented exit code 6. |
+| Persistence | First-run configuration, schema 1→2 migration with backup, report replay, eight scan and Intelligence export combinations, local learning and baseline reset passed. New tests cover failed sidecar writes and retention cleanup. |
+| Rules and privacy | Security and behavior rule fixtures, resource time-window boundaries, redaction of authorization headers, terminal-control escaping, and HTML escaping passed. A Windows mutation command returned read-only exit code 5. |
+| Terminal | Packaged ConPTY exercises launch, key handling, scan cancellation, resize and exit. Size coverage includes a compact 46×13 terminal and layouts from 80×24 to 200×60. Hardware fixtures cover incomplete CPU topology, long labels and multiple cards. Windows Terminal launched maximized and full-screen. Desktop screenshot inspection remains open because the capture helper failed to initialize. |
+| Physical hardware | Windows CPU topology, one RTX 5050, one NVMe drive and two SATA driver flags were exercised on Windows 11. Physical AMD/Intel GPUs, hybrid GPUs, hotplug and other driver versions need additional machines. |
+| Load and runtime | Paired RC1 and 0.4.0 timings, first-frame startup, idle CPU, an extended Hardware dashboard run and bounded intelligence benchmarks are documented separately. |
+| Installer | Hosted fresh install, rollback, RC1 upgrade, downgrade rejection, hash comparison, history replay and uninstall passed. The raw machine PATH string and type were checked. Interactive desktop UAC and 0.2.0 upgrade remain open. |
+| Security tooling | Go module verification and govulncheck on the source and x64 executable passed after dependency updates. Gitleaks also checked Git history. |
+| Credentials and privilege | The ordinary host runs used a standard account. A disposable runner exercised per-machine installation. Physical hardware and privileged Security-channel coverage remain limited to the cases available on those hosts. |
 
-## Hosted verification
-
-GitHub Actions passed the suite, vet, build, and race detector on Windows and
-Ubuntu. The Windows runner uses its dedicated temporary directory for
-exact-path identity fixtures. This adjustment is limited to the workflow.
-Local Windows race remains toolchain-blocked. The public-tag checkout rebuilt
-the portable executable to the same SHA-256 as the release, with module
-network access disabled.
-[Hosted CI](https://github.com/Karg-Nacht/NACHT/actions/runs/48047731829)
+[Release audit](RELEASE_AUDIT_0.4.0.md) · [Hardware qualification](HARDWARE_QUALIFICATION_0.4.0.md) · [Performance](PERFORMANCE_0.4.0.md) · [MSI validation](MSI_VALIDATION_0.4.0.md) · [Desktop procedure and remaining limits](KNOWN_LIMITATIONS.md) · [CI runs](https://github.com/Karg-Nacht/NACHT/actions/workflows/ci.yml)

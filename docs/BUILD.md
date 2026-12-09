@@ -11,6 +11,8 @@ From the project directory on Windows, run:
 ./dist/0.4.0/nacht-windows-amd64.exe version
 ```
 
+For the same x64 target from Bash, run `NACHT_DIST=dist/0.4.0 bash scripts/build.sh windows`. Both build scripts use the vendored dependencies, omit the host-specific Go build ID, and embed version 0.4.0. Use the SHA-256 manifest to compare the resulting executable with the published one.
+
 On Linux, run:
 
 ```sh

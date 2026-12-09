@@ -5,6 +5,9 @@ on:
     paths:
       - .github/workflows/windows-release.yml
       - packaging/windows/**
+      - scripts/build.ps1
+      - go.mod
+      - go.sum
       - scripts/package-windows.ps1
       - scripts/test-windows-installer.ps1
 permissions:

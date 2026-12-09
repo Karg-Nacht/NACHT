@@ -20,6 +20,8 @@ providers and selects fallbacks. The CLI and dashboard share the same collectors
 - **Changes since RC1** include full authorization-header redaction, visible
   evidence-save errors, partial-source reporting, and independently displayed
   core and thread counts. Report readers can still open existing scan history.
+- **Windows Installer** preserves the type of the machine PATH registry value
+  during installation, removal and rollback. Upgrade testing used the public RC1.
 - **Build security** updates the Go runtime and the vendored Windows API and
   text libraries. Go vulnerability scans passed against the source and x64 executable.
 
