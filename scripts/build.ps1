@@ -24,7 +24,12 @@ try {
         $env:GOOS = $os
         $suffix = if ($os -eq 'windows') { '.exe' } else { '' }
         $binary = Join-Path $dist "nacht-$os-amd64$suffix"
-        & $Go build -trimpath -buildvcs=false -mod=vendor -ldflags "-X main.version=$buildVersion" -o $binary ./cmd/nacht
+        $linkFlags = "-X main.version=$buildVersion"
+        if ($os -eq 'windows') {
+            # Go's action ID varies between checkouts even with identical payloads.
+            $linkFlags += ' -buildid='
+        }
+        & $Go build -trimpath -buildvcs=false -mod=vendor -ldflags $linkFlags -o $binary ./cmd/nacht
         if ($LASTEXITCODE -ne 0) { throw "Go build failed for $os" }
         Write-Output (Resolve-Path -LiteralPath $binary).Path
     }

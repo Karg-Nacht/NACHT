@@ -6,10 +6,10 @@
 **Primary language:** Go  
 **Target platforms:** Windows 11, Linux (Fedora and other major distributions)  
 **Architecture:** Modular Monolith  
-**Current Windows release:** 0.2.0 System Intelligence  
+**Windows release covered by this brief:** 0.2.0 System Intelligence
 **Current Linux release:** 0.1.1 Autonomous Core
 
-The control flows and command examples below describe the historical architecture. For the Windows 0.2.0 interface and read-only policy, see [System Intelligence](SYSTEM_INTELLIGENCE.md).
+The control flows and command examples below describe the historical architecture. For the Windows 0.4.0 interface and read-only policy, see the [user guide](USER_GUIDE.md) and [System Intelligence](SYSTEM_INTELLIGENCE.md).
 
 ## 0.1.1 release scope
 

@@ -221,14 +221,16 @@ func (a *App) scanHost(ctx context.Context, _ scan.Input) scan.Result {
 	data, err := r.Data(hostProvider)
 	h, present := data.(telemetry.Host)
 	h.User = ""
-	if !present && ctx.Err() != nil {
-		return inventory(nil, "Windows host identity and uptime", ctx.Err())
+	if !present {
+		if ctx.Err() != nil {
+			return inventory(nil, "Windows host identity and uptime", ctx.Err())
+		}
+		if err == nil {
+			return scan.Result{Status: scan.Unavailable, Missing: evidence.Unknown, Summary: "No host identity sample was returned"}
+		}
+		return inventory(nil, "Windows host identity unavailable", err)
 	}
-	result := inventory(h, "Windows host identity and uptime", err)
-	if !present && err == nil {
-		result.Missing = evidence.Unknown
-	}
-	return result
+	return inventory(h, "Windows host identity and uptime", err)
 }
 
 func (a *App) scanHardware(ctx context.Context, _ scan.Input) scan.Result {

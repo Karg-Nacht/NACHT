@@ -68,7 +68,7 @@ func readRegular(filename string, limit int) ([]byte, error) {
 
 func writeEvidence(dir string, r scan.Record, record []byte) error {
 	if !validEvidence(r, *r.Extended) {
-		return errors.New("invalid scan evidence")
+		return fmt.Errorf("invalid scan evidence: %w", evidence.Malformed)
 	}
 	data, err := json.Marshal(evidenceSidecar{
 		Schema: evidence.Schema, ID: r.ID, Digest: fmt.Sprintf("%x", sha256.Sum256(record)), Snapshot: *r.Extended,
@@ -93,6 +93,10 @@ func (s Store) LoadEvidence(id string) (EvidenceEnvelope, error) {
 	for retry := 0; retry < 2; retry++ {
 		data, err := readRegular(filename, maxEvidence)
 		if errors.Is(err, os.ErrNotExist) {
+			return out, nil
+		}
+		if errors.Is(err, os.ErrPermission) {
+			out.Issue = evidence.Restricted
 			return out, nil
 		}
 		var side evidenceSidecar

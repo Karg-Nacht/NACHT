@@ -1,5 +1,23 @@
 # NACHT 0.4.0 release audit
 
+## Stable Windows qualification · 9 December 2026
+
+The public Git checkout identifies Karg-Nacht/NACHT, branch `main`, and the previous tag `v0.4.0-rc.1`. Its source is Go with a small Windows Installer helper in C. The project already carried the GPL-3.0-only license and the attribution to Karg Nacht and contributors. The sections dated 7 December below record the earlier source snapshot.
+
+| Area and changed sources | Finding and verification |
+| --- | --- |
+| Diagnostic collection · `internal/app`, `internal/scan` | One successful source could hide a second incomplete source. Partial and failed collections now preserve returned rows and report missing coverage. Missing host samples have an explicit state. A future resource sample can no longer displace the next valid observation. |
+| History and exports · `internal/report` | A bearer value could survive export redaction. Tests now cover complete Authorization and Proxy-Authorization values and control characters in compact terminal output. A failed sidecar save surfaces the error with the usable base report. Malformed files, access denial and retention have distinct handling. |
+| Dashboard · `internal/tui` | Partial topology shows each known count independently. Cancellation keeps the underlying scan or save error visible. Verified the packaged terminal workflow and fixed-size render fixtures. |
+| Windows integration · `internal/app/wave02_windows_test.go` | Live queries were canceled while retaining completed records. The stress test also accounts for Go runtime threads that open their own process handles. Ownership tests check query and event handle release on individual error paths. |
+| Dependencies · `go.mod`, `go.sum`, `vendor/` | Two reachable standard-library advisories affected HTML template execution on the original toolchain. Updated Go to 1.26.12, x/sys to v0.44.0, and x/text to v0.41.0. Source and binary scans returned no known vulnerabilities in the Go database used for this run. |
+| Installation · `packaging/windows`, `scripts/package-windows.ps1`, `scripts/test-windows-installer.ps1`, Windows release workflow | The first live uninstall changed the registry type of machine PATH. The fixed package preserved its text and type across fresh install, removal and forced rollback. An upgrade from the public RC1 preserved history and exports. |
+| Public distribution · README, changelog, notices and guides | Updated build requirements, license bundle, release notes, Windows limitations, performance and qualification results. The portable and installed files have the same executable content. |
+
+R001 covers unavailable or partial evidence, R002 the Event Log, R003 process identity, R004 bounded execution and cancellation, and R006 compatibility. These identifiers are implementation work items. Runtime findings use the existing security, behavior and resource rule identifiers. Their test coverage includes ambiguous or missing inputs. False-positive rates across a population of machines remain unmeasured.
+
+The Windows read-only guard, safe tool resolution, config and report file boundaries, export sanitizers and third-party notices were reviewed. Raw diagnostic exports can contain host and network information. Public release files exclude local test captures, working directories and compiler intermediates. Reproduction instructions and the open UAC, driver and desktop checks are recorded alongside their results. [Test matrix](TEST_MATRIX_0.4.0.md) · [Installer](MSI_VALIDATION_0.4.0.md) · [Performance](PERFORMANCE_0.4.0.md) · [Known limitations](KNOWN_LIMITATIONS.md) · [Source changes](https://github.com/Karg-Nacht/NACHT/pull/1/files)
+
 ## Initial audit · 7 December 2026
 
 The workspace is a Wave 05 source snapshot. Git status reported that there is no Git repository. The master architecture, Autonomous Core audit and integration, Intelligence and Hardware architecture, Wave 01–05 reports, 04.1 refinement, hardware performance, provider and coverage matrices, limitations, test matrix, README, changelog, and the System Intelligence, Configuration and Build guides describe the baseline.

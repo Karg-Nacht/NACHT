@@ -196,7 +196,7 @@ func (m *model) applyIntelligence(message tea.Msg) (bool, tea.Cmd) {
 		if msg.err != nil {
 			m.notice, m.noticeError = msg.err.Error(), true
 			if msg.record.Canceled {
-				m.notice, m.noticeError = "Scan interrupted. Completed checks are available.", false
+				m.notice = "Scan interrupted. " + msg.err.Error()
 			}
 			if msg.record.ID == "" {
 				s.results = false

@@ -108,13 +108,6 @@ storage. Review reports before sharing because they can contain process names,
 file paths, device information, and network addresses.
 [Configuration](docs/CONFIGURATION.md) · [System Intelligence](docs/SYSTEM_INTELLIGENCE.md)
 
-## Screenshots
-
-Genuine screenshots are pending. Useful captures are Overview at 120×40,
-Hardware with an available device and a missing sensor, Intelligence with
-its evidence panel open, and Diagnostics showing a completed check. Sanitize
-host details and report contents before sharing captures.
-
 ## License
 
 Copyright (C) 2026 Karg Nacht and respective contributors. NACHT's original

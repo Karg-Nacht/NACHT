@@ -62,4 +62,9 @@ func TestResourceRuleDurationHysteresisAndGaps(t *testing.T) {
 	if !state.last.IsZero() {
 		t.Fatal("missing data was treated as a sample")
 	}
+	rule.update(&state, at.Add(time.Hour), &high, at, duration, gap)
+	update(11, &high)
+	if !state.last.Equal(at.Add(11*time.Second)) || state.active {
+		t.Fatal("a future timestamp blocked subsequent valid samples")
+	}
 }

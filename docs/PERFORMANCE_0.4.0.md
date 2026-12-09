@@ -1,5 +1,22 @@
 # NACHT 0.4.0 performance qualification
 
+## Stable Windows qualification · 9 December 2026
+
+The RC1 and 0.4.0 candidate ran on the same standard-user Windows 11 host, a Ryzen 5 7500F and RTX 5050. Each fresh invocation used isolated state. Warm Quick reused its state. Times include process creation, collection and persistence. Concurrent host activity and device latency were uncontrolled. The paired measurements preceded the final display escaping and missing-host-sample fixes.
+
+| Scenario | Runs per build | RC1 p50 / p95 ms | 0.4.0 p50 / p95 ms |
+| --- | ---: | ---: | ---: |
+| Quick, fresh | 20 | 200.50 / 204.85 | 197.19 / 199.65 |
+| Quick, warm | 20 | 197.30 / 201.77 | 193.92 / 197.57 |
+| Graphics | 12 | 431.03 / 459.10 | 429.93 / 449.08 |
+| Storage | 12 | 122.85 / 292.80 | 125.76 / 130.74 |
+
+Median peak working set increased from 23.4 to 25.03 MiB for fresh Quick and from 62.56 to 66.28 MiB for Graphics. Median fresh Quick process CPU was 117.19 ms. Twelve independent ConPTY starts of the final application code reached the first NACHT frame in 51.78 ms p50 and 57.87 ms p95, including console setup. A five-second idle sample used about 0.31% of one logical CPU. Storage tails varied between series on this host.
+
+The Hardware dashboard ran for 600 seconds with a sample every 15 seconds and exited normally. Working set went from 72.40 to 77.29 MiB with a 77.46 MiB peak. Private memory went from 96.81 to 101.58 MiB. Process CPU advanced by 4.66 seconds, about 0.78% of one logical CPU. Handle counts started at 379, reached 416 at three minutes and ended at 424. The last minute ranged from 423 to 424. The test does not establish a multi-day trend.
+
+The 4,096-observation graph construction and conflict benchmark averaged 21.04 ms with 20.15 MB allocated per operation. The rule and root-cause benchmarks averaged 1.06 ms and 0.75 ms, respectively. These fixtures measure in-memory analysis separately from Windows event collection. The 100-disk Hardware view took about 0.50 ms and allocated about 291 kB per render.
+
 ## Paired scans
 
 Executed Wave 04.1, Wave 05 and the 0.4.0 performance build on the same Windows 11 host and standard token. The Windows builds were rotated across all six orderings. Fresh scenarios used separate app state for each run. Quick also ran against the resulting warm state. Caches and other host workload were uncontrolled. Quick, Storage and Graphics were repeated against the packaged executable. The Full, Performance and Intelligence rows use the performance build with the same collectors and hardware changes. The packaged build also includes the subsequent text/HTML coverage rendering and Overview empty-state adjustment.

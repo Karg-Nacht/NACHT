@@ -1,6 +1,6 @@
 # NACHT 0.4.0 — System Intelligence
 
-**Release candidate 1 · Windows 11 x64**
+**Windows 11 x64**
 
 NACHT combines a live terminal dashboard, seven read-only diagnostic profiles,
 hardware evidence, and local Intelligence reports. Autonomous Core discovers
@@ -17,17 +17,21 @@ providers and selects fallbacks. The CLI and dashboard share the same collectors
   5050, one NVMe drive, and two SATA drives were verified on Windows 11. AMD and
   Intel rely on Windows fallbacks. Physical AMD, Intel, and multi-GPU coverage
   remains unverified.
-- **Performance** measured Quick at 198.46 ms p50 and 200.34 ms p95 on the RC
-  baseline. The new SATA prediction request accounts for most of the storage
-  check's 97.5 ms median. NVML and CUDA initialization account for about 40 MiB
-  of working set on the qualified host. [Performance results](PERFORMANCE_0.4.0.md)
+- **Changes since RC1** include full authorization-header redaction, visible
+  evidence-save errors, partial-source reporting, and independently displayed
+  core and thread counts. Report readers can still open existing scan history.
+- **Windows Installer** preserves the type of the machine PATH registry value
+  during installation, removal and rollback. Upgrade testing used the public RC1.
+- **Build security** updates the Go runtime and the vendored Windows API and
+  text libraries. Go vulnerability scans passed against the source and x64 executable.
 
 Use `nacht-windows-amd64.exe` under a standard account. The unsigned
-`nacht-windows-amd64.msi` installs per machine and requires administrator
-approval. The candidate reports `0.4.0-rc.1`. Its MSI uses the numeric product
-version `0.3.999` so Windows Installer can order a future `0.4.0` upgrade.
-Live installer lifecycle and maximized/full-screen Windows Terminal
-presentation remain unverified. Linux 0.1.1 is a separate historical distribution.
+`nacht-0.4.0-windows-amd64.msi` installs per machine and requires administrator
+approval. New terminals can run `nacht version` to confirm 0.4.0. The installer
+supports upgrade from the published RC1. Uninstall retains per-user reports
+and configuration. Terminal resize and keyboard navigation were exercised with
+ConPTY. Visual inspection of maximized and full-screen Windows Terminal remains open.
+Linux 0.1.1 is a separate historical distribution.
 [Known limitations](KNOWN_LIMITATIONS.md) · [MSI validation](MSI_VALIDATION_0.4.0.md)
 
 Compare the downloads with `SHA256SUMS.txt` from the same GitHub release.

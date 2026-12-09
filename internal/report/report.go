@@ -17,6 +17,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
+	"nacht/internal/display"
 	"nacht/internal/evidence"
 	"nacht/internal/scan"
 )
@@ -41,14 +42,14 @@ func Summarize(record scan.Record) Summary {
 	return result
 }
 
-var credentials = regexp.MustCompile(`(?i)(bearer[ \t]+|(?:password|passwd|secret|token|api[_-]?key|authorization)[ \t]*[:=][ \t]*)(?:"[^"]*"|'[^']*'|[^\s,;"']+)`)
+var authorizationHeader = regexp.MustCompile(`(?i)(\bauthorization[ \t]*[:=][ \t]*)[^\r\n]+`)
+var credentials = regexp.MustCompile(`(?i)(bearer[ \t]+|(?:password|passwd|secret|token|api[_-]?key)[ \t]*[:=][ \t]*)(?:"[^"]*"|'[^']*'|[^\s,;"']+)`)
 var homeLocation = regexp.MustCompile(`(?i)\b[A-Z]:[\\/]Users[\\/][^\\/\r\n"<>]+`)
 var urlCredentials = regexp.MustCompile(`(?i)([a-z][a-z0-9+.-]*://)[^/@\s]+@([a-z0-9])`)
 var accountSID = regexp.MustCompile(`(?i)\bS-1-5-21(?:-\d+){4}\b`)
 
-func scrub(text string) string { return scrubWithUser(text, reportUserPattern()) }
-
 func scrubWithUser(text string, userRE *regexp.Regexp) string {
+	text = authorizationHeader.ReplaceAllString(text, "${1}[redacted]")
 	text = credentials.ReplaceAllString(text, "${1}[redacted]")
 	text = urlCredentials.ReplaceAllString(text, "${1}[redacted]@${2}")
 	text = homeLocation.ReplaceAllString(text, "[user-profile]")
@@ -67,6 +68,11 @@ func reportUserPattern() *regexp.Regexp {
 }
 
 func Clean(record scan.Record, redact bool) (scan.Record, error) {
+	var userRE *regexp.Regexp
+	if redact {
+		userRE = reportUserPattern()
+	}
+	scrub := func(s string) string { return scrubWithUser(s, userRE) }
 	record.Checks = append([]scan.Result(nil), record.Checks...)
 	record.Findings = append([]scan.Finding(nil), record.Findings...)
 	if record.Findings == nil {
@@ -94,7 +100,7 @@ func Clean(record scan.Record, redact bool) (scan.Record, error) {
 			continue
 		}
 		c.Summary, c.Error, c.Recommendation = scrub(c.Summary), scrub(c.Error), scrub(c.Recommendation)
-		c.Data, c.Findings = redactData(c.Data), nil
+		c.Data, c.Findings = redactData(c.Data, userRE), nil
 	}
 	for i := range record.Findings {
 		f := &record.Findings[i]
@@ -107,7 +113,7 @@ func Clean(record scan.Record, redact bool) (scan.Record, error) {
 		copySnapshot := *record.Extended
 		copyWindows := *copySnapshot.Windows
 		copySnapshot.Windows = &copyWindows
-		copyWindows.Diagnostics = redactDiagnostics(copyWindows.Diagnostics)
+		copyWindows.Diagnostics = redactDiagnostics(copyWindows.Diagnostics, userRE)
 		record.Extended = &copySnapshot
 	}
 	raw, err := json.Marshal(record)
@@ -120,9 +126,8 @@ func Clean(record scan.Record, redact bool) (scan.Record, error) {
 	return record, nil
 }
 
-func redactDiagnostics(original []evidence.DiagnosticDataset) []evidence.DiagnosticDataset {
+func redactDiagnostics(original []evidence.DiagnosticDataset, userRE *regexp.Regexp) []evidence.DiagnosticDataset {
 	datasets := slices.Clone(original)
-	userRE := reportUserPattern()
 	for i := range datasets {
 		datasets[i].Rows = slices.Clone(datasets[i].Rows)
 		for j := range datasets[i].Rows {
@@ -143,7 +148,7 @@ func redactDiagnostics(original []evidence.DiagnosticDataset) []evidence.Diagnos
 	return datasets
 }
 
-func redactData(value any) any {
+func redactData(value any, userRE *regexp.Regexp) any {
 	if value == nil {
 		return nil
 	}
@@ -157,10 +162,10 @@ func redactData(value any) any {
 	if err := d.Decode(&data); err != nil {
 		return nil
 	}
-	return redactFields(data)
+	return redactFields(data, userRE)
 }
 
-func redactFields(value any) any {
+func redactFields(value any, userRE *regexp.Regexp) any {
 	switch v := value.(type) {
 	case map[string]any:
 		for key, child := range v {
@@ -168,15 +173,15 @@ func redactFields(value any) any {
 			case "arguments", "owner", "user", "username", "deviceid", "command_line", "environment_values", "password", "token", "authorization", "api_key", "secret":
 				v[key] = "[redacted]"
 			default:
-				v[key] = redactFields(child)
+				v[key] = redactFields(child, userRE)
 			}
 		}
 	case []any:
 		for i := range v {
-			v[i] = redactFields(v[i])
+			v[i] = redactFields(v[i], userRE)
 		}
 	case string:
-		return scrub(v)
+		return scrubWithUser(v, userRE)
 	}
 	return value
 }
@@ -211,9 +216,10 @@ func Print(w io.Writer, r scan.Record, details bool) error {
 		return Render(w, r, "txt")
 	}
 	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
-	fmt.Fprintf(tw, "NACHT %s · %s · %s\nScan %s · %d checks · %d findings\n\n", r.Version, r.Profile, r.Status, r.ID, len(r.Checks), len(r.Findings))
+	fmt.Fprintf(tw, "NACHT %s · %s · %s\nScan %s · %d checks · %d findings\n\n",
+		display.Clean(r.Version), display.Clean(string(r.Profile)), display.Clean(r.Status), display.Clean(r.ID), len(r.Checks), len(r.Findings))
 	for _, c := range r.Checks {
-		fmt.Fprintf(tw, "%s\t%s\t%s\n", c.Status, terminalText(c.Name), terminalText(c.Summary))
+		fmt.Fprintf(tw, "%s\t%s\t%s\n", display.Clean(string(c.Status)), display.Clean(c.Name), display.Clean(c.Summary))
 	}
 	return tw.Flush()
 }

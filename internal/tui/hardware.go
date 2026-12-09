@@ -368,8 +368,8 @@ func (m model) hardwareSections() []hardwareSection {
 	}
 	cpuTemp := telemetry.CPUTemperature(s.Sensors)
 	topology := display.NA
-	if s.CPU.Physical > 0 && s.CPU.Logical > 0 {
-		topology = fmt.Sprintf("%d / %d", s.CPU.Physical, s.CPU.Logical)
+	if s.CPU.Physical > 0 || s.CPU.Logical > 0 {
+		topology = fmt.Sprintf("%s / %s", fmtCount(uint64(max(0, s.CPU.Physical))), fmtCount(uint64(max(0, s.CPU.Logical))))
 	}
 	cpu := lines("Model", s.CPU.Model, "Manufacturer", s.CPU.Manufacturer, "Cores / threads",
 		topology, "Utilization", number(s.CPU.Usage),

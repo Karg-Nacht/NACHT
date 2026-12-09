@@ -202,14 +202,21 @@ func (a *App) attachDiagnosticChecks(checks []scan.Check) []scan.Check {
 			}
 			if base == nil {
 				total := 0
-				usable := false
+				incomplete := 0
 				for _, dataset := range result.Intelligence.Diagnostics {
 					total += len(dataset.Rows)
-					usable = usable || dataset.Complete || len(dataset.Rows) > 0
+					if !dataset.Complete && dataset.Reason != evidence.NotApplicable {
+						incomplete++
+						result.Missing = dataset.Reason
+					}
 				}
 				result.Summary = fmt.Sprintf("%d observations from %d sources", total, len(sources))
-				if !usable {
-					result.Status, result.Missing = scan.Unavailable, result.Intelligence.Diagnostics[0].Reason
+				if incomplete > 0 {
+					if incomplete > 1 {
+						result.Missing = evidence.Partial
+					}
+					result.Status = scan.Unavailable
+					result.Summary += fmt.Sprintf("; %d incomplete (%s)", incomplete, result.Missing)
 				}
 			}
 			attachHardwareWarnings(&result)

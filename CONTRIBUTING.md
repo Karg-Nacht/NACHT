@@ -1,6 +1,6 @@
 # Contributing to NACHT
 
-Use Go 1.24 or newer. From the repository root, run `go test ./... -count=1` and
+Use the Go 1.26.12 release toolchain. From the repository root, run `go test ./... -count=1` and
 `go vet ./...`. On Windows, run `./scripts/build.ps1` to build the portable
 executable. The Windows race detector requires CGO and a supported MinGW-w64 C
 toolchain. See the [build guide](docs/BUILD.md) and
