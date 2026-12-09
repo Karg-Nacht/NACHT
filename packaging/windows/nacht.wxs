@@ -4,7 +4,16 @@
   <Product Id="*" Name="NACHT" Language="1033" Version="$(var.ProductVersion)"
            Manufacturer="NACHT" UpgradeCode="70E0EDCB-BF6D-4724-B13B-D64071579F69">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64" />
-    <MajorUpgrade DowngradeErrorMessage="A newer version of NACHT is already installed." />
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of NACHT is already installed." />
+    <Binary Id="PathTypeActions" SourceFile="$(var.PathTypeDll)" />
+    <CustomAction Id="CapturePathType" BinaryKey="PathTypeActions" DllEntry="CapturePathType" Execute="immediate" Return="check" />
+    <CustomAction Id="RollbackPathType" BinaryKey="PathTypeActions" DllEntry="RestorePathType" Execute="rollback" Impersonate="no" Return="check" />
+    <CustomAction Id="RestorePathType" BinaryKey="PathTypeActions" DllEntry="RestorePathType" Execute="deferred" Impersonate="no" Return="check" />
+    <InstallExecuteSequence>
+      <Custom Action="CapturePathType" Before="InstallInitialize">$NachtExecutable=3 OR $NachtExecutable=2</Custom>
+      <Custom Action="RollbackPathType" Before="RemoveEnvironmentStrings">$NachtExecutable=3 OR $NachtExecutable=2</Custom>
+      <Custom Action="RestorePathType" After="WriteEnvironmentStrings">$NachtExecutable=3 OR $NachtExecutable=2</Custom>
+    </InstallExecuteSequence>
     <MediaTemplate EmbedCab="yes" />
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="ProgramFiles64Folder">

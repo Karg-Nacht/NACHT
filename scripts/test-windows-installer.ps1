@@ -29,6 +29,7 @@ function Assert-Installed([string] $version) {
     $reported = & $installed version
     if ($LASTEXITCODE -ne 0 -or "$reported" -notmatch "(?<![\w.-])$([regex]::Escape($version))(?![\w.-])") { throw "Unexpected installed version: $reported" }
     if (@(((Read-MachinePath) -split ';').TrimEnd('\') -eq $folder).Count -ne 1) { throw 'Expected one installation directory on machine PATH' }
+    if ($version -eq '0.4.0' -and $machine.GetValueKind('Path') -ne $originalType) { throw 'Install changed machine PATH type' }
 }
 function Assert-Removed {
     if (Test-Path $installed) { throw 'Uninstall left the installed executable' }
@@ -55,6 +56,9 @@ Invoke-Installer /x $stable
 Assert-Removed
 Invoke-Installer /i $previous
 Assert-Installed '0.4.0-rc.1'
+# An already-installed RC can have changed the registry type before the
+# upgrade starts. Preserve the administrator's current type across the upgrade.
+$originalType = $machine.GetValueKind('Path')
 $record = (& $installed scan quick --json | Out-String) | ConvertFrom-Json
 if ($LASTEXITCODE -notin @(0,6) -or !$record.id) { throw 'RC1 scan failed' }
 & $installed reports export $record.id --format txt
