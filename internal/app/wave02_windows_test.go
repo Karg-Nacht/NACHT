@@ -165,16 +165,32 @@ func TestWave02NativeEventPartialAndHandles(t *testing.T) {
 	for i := 0; i < 32; i++ {
 		collect()
 	}
+	runtime.GC()
 	initial := count()
-	for epoch := 0; epoch < 3; epoch++ {
+	threads, _ := runtime.ThreadCreateProfile(nil)
+	stableEpochs := 0
+	for epoch := 0; epoch < 12 && stableEpochs < 3; epoch++ {
 		for i := 0; i < 32; i++ {
 			collect()
 		}
+		runtime.GC()
 		after := count()
-		t.Logf("native query stress epoch %d: handles %d -> %d", epoch+1, initial, after)
+		currentThreads, _ := runtime.ThreadCreateProfile(nil)
+		t.Logf("native query stress epoch %d: handles %d -> %d, runtime threads %d -> %d",
+			epoch+1, initial, after, threads, currentThreads)
+		if currentThreads != threads {
+			// A new Go runtime thread owns Windows handles for its lifetime.
+			// Require three consecutive comparable epochs under the same limit.
+			initial, threads, stableEpochs = after, currentThreads, 0
+			continue
+		}
 		if after > initial+4 {
 			t.Fatalf("handle count grew from %d to %d", initial, after)
 		}
+		stableEpochs++
+	}
+	if stableEpochs != 3 {
+		t.Fatal("could not establish a stable runtime thread population")
 	}
 	expired, stop := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
 	defer stop()

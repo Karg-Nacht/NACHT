@@ -17,6 +17,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
+	"nacht/internal/display"
 	"nacht/internal/evidence"
 	"nacht/internal/scan"
 )
@@ -215,9 +216,10 @@ func Print(w io.Writer, r scan.Record, details bool) error {
 		return Render(w, r, "txt")
 	}
 	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
-	fmt.Fprintf(tw, "NACHT %s · %s · %s\nScan %s · %d checks · %d findings\n\n", r.Version, r.Profile, r.Status, r.ID, len(r.Checks), len(r.Findings))
+	fmt.Fprintf(tw, "NACHT %s · %s · %s\nScan %s · %d checks · %d findings\n\n",
+		display.Clean(r.Version), display.Clean(string(r.Profile)), display.Clean(r.Status), display.Clean(r.ID), len(r.Checks), len(r.Findings))
 	for _, c := range r.Checks {
-		fmt.Fprintf(tw, "%s\t%s\t%s\n", c.Status, terminalText(c.Name), terminalText(c.Summary))
+		fmt.Fprintf(tw, "%s\t%s\t%s\n", display.Clean(string(c.Status)), display.Clean(c.Name), display.Clean(c.Summary))
 	}
 	return tw.Flush()
 }

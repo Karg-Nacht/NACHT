@@ -45,11 +45,33 @@ function Assert-Removed {
     }
 }
 
+function Make-RollbackFixture {
+    # Execute the real installation script, then fail before InstallFinalize.
+    # The release MSI remains untouched.
+    $fixture = Join-Path $env:RUNNER_TEMP 'nacht-rollback-test.msi'
+    Copy-Item -LiteralPath $stable -Destination $fixture
+    $installer = New-Object -ComObject WindowsInstaller.Installer
+    $db = $installer.OpenDatabase($fixture, 1)
+    foreach ($sql in @(
+        "INSERT INTO CustomAction (Action, Type, Target) VALUES ('TestRollback', 19, 'Requested rollback test')",
+        "INSERT INTO InstallExecuteSequence (Action, Sequence) VALUES ('InstallExecute', 6500)",
+        "INSERT INTO InstallExecuteSequence (Action, Sequence) VALUES ('TestRollback', 6550)"
+    )) {
+        $view = $db.OpenView($sql)
+        try { $view.Execute() } finally { $view.Close() }
+    }
+    $db.Commit()
+    return $fixture
+}
+
 Invoke-WebRequest 'https://github.com/Karg-Nacht/NACHT/releases/download/v0.4.0-rc.1/nacht-windows-amd64.msi' -OutFile $previous
 if ((Get-FileHash $previous).Hash -ne '03FC1BB799AA94D50604D6ACF39554F19F8E166020A3DFF13ADECB27D78A7B38') { throw 'RC1 digest mismatch' }
 $env:APPDATA = Join-Path $env:RUNNER_TEMP 'nacht-roaming'
 $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'nacht-local'
 
+$failedInstall = Make-RollbackFixture
+Invoke-Installer /i $failedInstall 1603
+Assert-Removed
 Invoke-Installer /i $stable
 Assert-Installed '0.4.0'
 Invoke-Installer /x $stable
@@ -81,4 +103,4 @@ Assert-Removed
 foreach ($file in $before) {
     if ((Get-FileHash -LiteralPath $file.Path).Hash -ne $file.Hash) { throw 'Installer changed per-user data' }
 }
-Write-Output 'Fresh install, RC1 upgrade, downgrade rejection, payload, history and PATH restoration passed.'
+Write-Output 'Rollback, fresh install, RC1 upgrade, downgrade rejection, payload, history and PATH restoration passed.'

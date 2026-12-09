@@ -99,3 +99,16 @@ func TestHistoryRotationComparisonAndReview(t *testing.T) {
 		t.Fatal("invalid ID accepted")
 	}
 }
+
+func TestHistorySummaryKeepsUntrustedFieldsInTheirCells(t *testing.T) {
+	record := fixture(strings.Repeat("a", 32), time.Now())
+	record.Version = "archived\x1b[2J"
+	record.Checks[0].Summary = "observed\nPASS\tfake row"
+	var b bytes.Buffer
+	if err := Print(&b, record, false); err != nil {
+		t.Fatal(err)
+	}
+	if strings.ContainsRune(b.String(), '\x1b') || strings.Contains(b.String(), "\nPASS") {
+		t.Fatal("terminal controls or extra rows survived rendering")
+	}
+}

@@ -29,7 +29,7 @@ if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue) -or $env:VSCMD_ARG_T
     Import-Module (Join-Path $vs 'Common7/Tools/Microsoft.VisualStudio.DevShell.dll')
     Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
 }
-& cl.exe /nologo /W4 /WX /O2 /std:c17 /LD (Join-Path $root 'packaging/windows/path_type.c') "/Fo$work/path_type.obj" /link /NOENTRY /NODEFAULTLIB /DYNAMICBASE /NXCOMPAT "/OUT:$pathDll" kernel32.lib advapi32.lib ktmw32.lib msi.lib
+& cl.exe /nologo /W4 /WX /O2 /std:c17 /LD (Join-Path $root 'packaging/windows/path_type.c') "/Fo$work/path_type.obj" /link /NOENTRY /NODEFAULTLIB /DYNAMICBASE /NXCOMPAT "/OUT:$pathDll" "/IMPLIB:$work/path_type.lib" kernel32.lib advapi32.lib ktmw32.lib msi.lib
 if ($LASTEXITCODE -ne 0) { throw 'Could not build Windows Installer PATH type actions' }
 
 $goRoot = & $Go env GOROOT
