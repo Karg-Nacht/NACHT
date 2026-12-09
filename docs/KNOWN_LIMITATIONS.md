@@ -7,9 +7,9 @@
 | CPU | PARTIAL | Logical activity and reported clocks are available. Reliable effective clocks, package power, attributed package temperature and throttle state depend on suitable interfaces and may be absent. |
 | Storage | PARTIAL | NVMe health depends on the driver and device. ATA/SATA uses the reported failure-prediction flag. The vendor block has no common interpretation. USB bridges, RAID and virtual devices can hide health fields. Unavailable evidence has its own status. |
 | Network, security and software | PARTIAL | Collection is local and bounded. Restricted objects, inaccessible histories, unsupported signatures and incomplete package declarations reduce coverage. Offline signature verification uses locally available trust data. |
-| Windows desktop | UNVERIFIED | ConPTY and model tests exercise terminal sizing. Windows Terminal maximized and full-screen need an interactive pass. |
-| Windows Installer | PARTIAL | Static MSI, binary extraction and checksums are qualified separately from elevated install, upgrade and uninstall. |
-| Race detector | BLOCKED | Windows Go race testing needs CGO and a compatible C compiler. GCC is absent. |
+| Windows desktop | PARTIAL | Windows Terminal launched the executable maximized and full-screen. Automated ConPTY interaction and resize passed. Pixel-level inspection of those desktop modes remains open. |
+| Windows Installer | PARTIAL | Fresh install, RC1 upgrade, downgrade rejection, PATH restoration and user-data retention passed on a disposable Windows Server runner. The desktop UAC prompt and upgrade from the archived 0.2.0 MSI remain unverified. |
+| Race detector | VERIFIED | The Windows suite passed locally with CGO and LLVM-MinGW. Instrumentation and host coverage bound this result. |
 | Windows artifacts | VERIFIED unsigned | Portable and MSI packages carry no Authenticode signature. Match downloads against the SHA-256 manifest. |
 
 ### Windows Terminal manual procedure

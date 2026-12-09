@@ -22,7 +22,7 @@ The PowerShell build defaults to Windows x64 and stores the result in `dist/0.4.
 
 ## Windows MSI
 
-Use WiX Toolset 3.14.1. Put `candle.exe` and `light.exe` on PATH or pass their directory with `-WixBin`.
+Use WiX Toolset 3.14.1 and Visual Studio C++ Build Tools with the Windows SDK. The MSI build uses the x64 C compiler for the installer action that preserves the registry type of machine PATH. Put `candle.exe` and `light.exe` on PATH or pass their directory with `-WixBin`.
 
 ```powershell
 ./scripts/build.ps1
@@ -30,7 +30,9 @@ Use WiX Toolset 3.14.1. Put `candle.exe` and `light.exe` on PATH or pass their d
 Get-FileHash ./dist/0.4.0/nacht-windows-amd64.exe, ./dist/0.4.0/nacht-0.4.0-windows-amd64.msi
 ```
 
-For v0.4.0-rc.1, run the build script with -Version 0.4.0-rc.1 and package that executable with -Version 0.3.999 and the same output directory. Distribute the generated NACHT-LICENSES.txt with the portable file. The MSI includes a copy. The MSI is unsigned and uses the existing per-machine installation scope. Install it with an administrator account. It installs `nacht.exe` under `%ProgramFiles%/NACHT` and adds that folder to PATH. Open a new terminal after installation. Uninstall from **Settings → Apps → Installed apps → NACHT**.
+Distribute the generated `NACHT-LICENSES.txt` with the portable executable. The unsigned MSI includes a copy and installs `nacht.exe` under `%ProgramFiles%\NACHT`. Per-machine installation requires administrator approval. Open a new terminal to use `nacht` on PATH. Uninstall from **Settings → Apps → Installed apps → NACHT**.
+
+The **Qualify Windows release** workflow packages the MSI on a disposable Windows runner and uploads the tested executable, installer and notices. Release assets use that tested MSI. WiX generates a new MSI product code for each build.
 
 ## Linux RPM and DEB
 

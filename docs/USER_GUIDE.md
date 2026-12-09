@@ -29,7 +29,7 @@ nacht scan checks --extended
 nacht scan quick --json
 nacht scan full --json --schema evidence-v1
 nacht scan performance --duration 5s
-nacht scan custom --checks hardware.telemetry,hardware.graphics,storage.device_health --plan
+nacht scan custom --checks system.host,storage.volumes --plan
 nacht scan custom --checks hardware.telemetry,hardware.graphics,storage.device_health --json --schema evidence-v1
 nacht capabilities inspect gpu.temperature
 nacht providers status

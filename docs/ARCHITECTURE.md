@@ -18,6 +18,8 @@
 
 ## Collection
 
+R001, R002, R003, R004 and R006 are engineering work items. They cover evidence coverage, Windows Event Log, process and endpoint identity, provider budgets, and compatibility fixtures respectively. Runtime findings carry separate identifiers. Windows security inventory uses `SEC-*` rules, Intelligence uses `NACHT-BEH-*`, and Doctor uses named resource, storage and provider rules. See the [implementation handoff](architecture/nacht-0.3.0/IMPLEMENTATION_HANDOFF.md).
+
 Cobra bootstraps configuration and storage before invoking application commands. The application registers existing adapters, probes environment, inventory and permissions in independent jobs, assesses capabilities and selects providers. The TUI starts monitoring while discovery completes. Capability and provider commands perform a discovery pass in the command's own session.
 
 A background scheduler checks collection due times independently of the TUI redraw cadence. Each provider has its own interval and timeout and can have one collection in flight. The TUI waits for current host, CPU and memory readings and consumes completed GPU, storage and sensor snapshots asynchronously. It preserves rows during refresh and tracks a bounded history. A synchronous OS call can outlive its context. NACHT publishes a timeout and retains that provider's slot until the call returns. Other providers continue independently.

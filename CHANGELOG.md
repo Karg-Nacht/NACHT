@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- Fixed incomplete Windows diagnostic sources being reported as a successful collection. Reports keep usable rows, warnings and per-source reasons. A missing host sample and a future-dated resource sample no longer produce misleading results.
+- Report history now surfaces evidence write failures and cleans up sidecars when a legacy scan rotates older records. Text summaries keep untrusted metadata inside its own table cell. Default redaction masks full authorization headers.
+- Hardware details retain a known logical CPU count when the physical count is unavailable. Canceled scans show any accompanying persistence error.
+- Updated the Windows build to Go 1.26.12, `x/sys` v0.44.0 and `x/text` v0.41.0. The portable and MSI distributions include the updated license notices.
+- Fixed Windows Installer changing the registry type of machine PATH. The release workflow checks install, upgrade from RC1, downgrade rejection, removal and retained user data on disposable Windows.
+
 ## 0.4.0-rc.1
 
 - Stabilized Windows NVIDIA sensor calls and matched vendor readings to fresh Windows adapter identities regardless of collector order.

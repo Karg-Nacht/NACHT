@@ -22,7 +22,8 @@ if ((Test-Path $folder) -or (($originalPath -split ';').TrimEnd('\') -contains $
 }
 
 function Invoke-Installer([string] $action, [string] $package, [int] $expected = 0) {
-    $process = Start-Process msiexec.exe -ArgumentList "$action `"$package`" /qn /norestart" -WindowStyle Hidden -Wait -PassThru
+    $log = Join-Path $env:RUNNER_TEMP 'nacht-msi-test.log'
+    $process = Start-Process msiexec.exe -ArgumentList "$action `"$package`" /qn /norestart /l*v `"$log`"" -WindowStyle Hidden -Wait -PassThru
     if ($process.ExitCode -ne $expected) { throw "Windows Installer returned $($process.ExitCode), expected $expected" }
 }
 function Assert-Installed([string] $version) {
@@ -52,15 +53,24 @@ function Make-RollbackFixture {
     Copy-Item -LiteralPath $stable -Destination $fixture
     $installer = New-Object -ComObject WindowsInstaller.Installer
     $db = $installer.OpenDatabase($fixture, 1)
-    foreach ($sql in @(
+    $statements = @(
         "INSERT INTO CustomAction (Action, Type, Target) VALUES ('TestRollback', 19, 'Requested rollback test')",
         "INSERT INTO InstallExecuteSequence (Action, Sequence) VALUES ('InstallExecute', 6500)",
         "INSERT INTO InstallExecuteSequence (Action, Sequence) VALUES ('TestRollback', 6550)"
-    )) {
-        $view = $db.OpenView($sql)
-        try { $view.Execute() } finally { $view.Close() }
+    )
+    try {
+        foreach ($sql in $statements) {
+            $view = $db.OpenView($sql)
+            try { [void]$view.Execute() } finally {
+                [void]$view.Close()
+                [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($view)
+            }
+        }
+        [void]$db.Commit()
+    } finally {
+        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($db)
+        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($installer)
     }
-    $db.Commit()
     return $fixture
 }
 
@@ -71,6 +81,9 @@ $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'nacht-local'
 
 $failedInstall = Make-RollbackFixture
 Invoke-Installer /i $failedInstall 1603
+if (!(Select-String -Quiet -SimpleMatch 'Requested rollback test' -LiteralPath (Join-Path $env:RUNNER_TEMP 'nacht-msi-test.log'))) {
+    throw 'The test MSI failed before the requested rollback'
+}
 Assert-Removed
 Invoke-Installer /i $stable
 Assert-Installed '0.4.0'
